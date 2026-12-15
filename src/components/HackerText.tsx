@@ -8,10 +8,10 @@ const alphabet = '01XZ3579#%+/<>';
 
 /** Mask the unrevealed range without changing text, line breaks or accessible names. */
 export default function HackerText() {
-  const mode = useMotion();
+  const motion = useMotion();
   const path = usePathname();
   useLayoutEffect(() => {
-    if (mode === 'off' || mode === 'pending') return;
+    if (!motion) return;
     const mask = CSS.highlights && typeof Highlight !== 'undefined' &&
       typeof Highlight.prototype.add === 'function' ? new Highlight() : null;
     if (mask) CSS.highlights.set('pending-text', mask);
@@ -88,7 +88,7 @@ export default function HackerText() {
     const seen = new WeakSet<Element>();
     function scan() {
       document.querySelectorAll('h1,h2,h3,h4,p,li,a,span,time,button,.exp-role,.exp-meta').forEach(el => {
-        if (seen.has(el) || el.closest('.motion-toggle,.decoding,svg,[aria-hidden=true]') ||
+        if (seen.has(el) || el.closest('.decoding,svg,[aria-hidden=true]') ||
             el.querySelector('h1,h2,h3,h4,p,li,span,time,button') || !el.textContent?.trim()) return;
         seen.add(el);
         observer.observe(el);
@@ -115,6 +115,6 @@ export default function HackerText() {
       window.removeEventListener('resize', onResize);
       if (mask) CSS.highlights.delete('pending-text');
     };
-  }, [path, mode]);
+  }, [path, motion]);
   return null;
 }

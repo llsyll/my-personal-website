@@ -20,8 +20,6 @@ body:has(.intro) {
 }
 .intro {margin-bottom:clamp(24px,2.8vw,48px)}
 .intro h1 {max-width:46ch; margin:0; font-size:clamp(14px,1.06vw,18px); font-weight:400; line-height:1.55; letter-spacing:0; color:#494b50; text-wrap:balance}
-.wave-stage {position:relative}
-.motion-toggle {position:absolute; right:0; bottom:0; min-height:44px; padding:0 10px; border:0; background:#fffffff2; color:#494b50; font:13px var(--font-sans); cursor:pointer; text-decoration:underline; text-underline-offset:4px}
 .wave {display:block; width:100%; height:clamp(260px,21vw,360px); touch-action:pan-y}
 .art img.bank-of-china {object-position:top}
 .gallery video {width:100%; display:block; aspect-ratio:1072/710; background:var(--colors-accent)}

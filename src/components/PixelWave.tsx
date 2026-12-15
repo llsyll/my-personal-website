@@ -1,6 +1,6 @@
 'use client';
 
-import { toggleMotion, useMotion } from './useMotion';
+import { useMotion } from './useMotion';
 import { useEffect, useRef } from 'react';
 
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -27,13 +27,12 @@ function wordMask(cols: number, rows: number, center: number) {
 }
 
 export default function PixelWave() {
-  const mode = useMotion();
+  const reduced = !useMotion();
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const reduced = mode === 'off' || mode === 'pending';
     const touch = matchMedia('(hover: none) and (pointer: coarse)');
     let width = 0, height = 0, cols = 0, rows = 0, center = 0;
     let mask: Uint8ClampedArray = new Uint8ClampedArray();
@@ -239,15 +238,6 @@ export default function PixelWave() {
       document.removeEventListener('visibilitychange', refresh);
       cancelAnimationFrame(frame);
     };
-  }, [mode]);
-  return (
-    <div className="wave-stage">
-      <canvas ref={ref} className="wave" aria-hidden="true"/>
-      {(mode === 'off' || mode === 'on') && (
-        <button className="motion-toggle" onClick={toggleMotion}>
-          {mode === 'off' ? '开启动效' : '关闭动效'}
-        </button>
-      )}
-    </div>
-  );
+  }, [reduced]);
+  return <canvas ref={ref} className="wave" aria-hidden="true"/>;
 }
