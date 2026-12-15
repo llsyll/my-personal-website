@@ -1,5 +1,6 @@
 'use client';
 
+import { toggleMotion, useMotion } from './useMotion';
 import { useEffect, useRef } from 'react';
 
 const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -26,12 +27,14 @@ function wordMask(cols: number, rows: number, center: number) {
 }
 
 export default function PixelWave() {
+  const mode = useMotion();
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = mode === 'off' || mode === 'pending';
+    const touch = matchMedia('(hover: none) and (pointer: coarse)');
     let width = 0, height = 0, cols = 0, rows = 0, center = 0;
     let mask: Uint8ClampedArray = new Uint8ClampedArray();
     // Each cell keeps its own letter and countdown, independent of the wave phase.
@@ -45,18 +48,22 @@ export default function PixelWave() {
     const draw = (now: number) => {
       frame = 0;
       if (!visible || document.hidden || !cols) return;
-      if (!reduced.matches) frame = requestAnimationFrame(draw);
-      if (last && now - last < (target || power > .02 ? 16 : 32) && !reduced.matches) return;
+      if (!reduced) frame = requestAnimationFrame(draw);
+      if (last && now - last < (target || power > .02 ? 16 : 32) && !reduced) return;
       const dt = Math.min(60, now - last) / 1000;
       last = now;
-      const motion = !reduced.matches;
+      const motion = !reduced;
       if (motion) time += dt;
       const ease = 1 - Math.exp(-dt * 9);
       power = motion ? power + (target - power) * ease : 0;
       pointerX += (mouseX - pointerX) * ease;
       pointerY += (mouseY - pointerY) * ease;
-      yaw = motion ? yaw + (target * aimX * .54 - yaw) * ease : 0;
-      pitch = motion ? pitch + (target * aimY * .36 - pitch) * ease : 0;
+      // Give touch screens a moving viewpoint even when no finger is down.
+      const idle = touch.matches && !target ? 1 : 0;
+      const autoYaw = idle * .19 * Math.sin(time * .92);
+      const autoPitch = idle * .13 * Math.sin(time * 1.34);
+      yaw = motion ? yaw + (target * aimX * .54 + autoYaw - yaw) * ease : 0;
+      pitch = motion ? pitch + (target * aimY * .36 + autoPitch - pitch) * ease : 0;
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const cx = Math.cos(pitch), sx = Math.sin(pitch);
       const age = time - rippleStart;
@@ -113,7 +120,7 @@ export default function PixelWave() {
           const tiltedZ = z*cx - rise*sx;
           const depth = (tiltedZ*cy - x*sy) * perspective;
           const zoom = 76 / (76-depth);
-          const scale = zoom * (1 - .105*power*perspective);
+          const scale = zoom * (1 - (.105*power + .045*idle*(motion ? 1 : 0))*perspective);
           const projectedX = x*cy + tiltedZ*sy + 1.3*power;
           const px = (center + (x + offsetX + (projectedX-x)*perspective)*scale) * dx;
           const py = (rows/2 + (y + (tiltedY-y)*perspective)*scale) * dy;
@@ -219,7 +226,6 @@ export default function PixelWave() {
     document.documentElement.addEventListener('pointerleave', leave);
     window.addEventListener('blur', leave);
     document.addEventListener('visibilitychange', refresh);
-    reduced.addEventListener('change', refresh);
     return () => {
       resize.disconnect();
       view.disconnect();
@@ -231,9 +237,17 @@ export default function PixelWave() {
       document.documentElement.removeEventListener('pointerleave', leave);
       window.removeEventListener('blur', leave);
       document.removeEventListener('visibilitychange', refresh);
-      reduced.removeEventListener('change', refresh);
       cancelAnimationFrame(frame);
     };
-  }, []);
-  return <canvas ref={ref} className="wave" aria-hidden="true"/>;
+  }, [mode]);
+  return (
+    <div className="wave-stage">
+      <canvas ref={ref} className="wave" aria-hidden="true"/>
+      {(mode === 'off' || mode === 'on') && (
+        <button className="motion-toggle" onClick={toggleMotion}>
+          {mode === 'off' ? '开启动效' : '关闭动效'}
+        </button>
+      )}
+    </div>
+  );
 }
