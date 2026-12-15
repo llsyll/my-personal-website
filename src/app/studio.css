@@ -13,18 +13,15 @@
 .mast a:hover,.site-footer a:hover,.piece:hover,.project-nav a:hover {color:var(--blue)}
 .brand {font-size:19px; font-weight:500; letter-spacing:-.04em}
 .brand svg {color:var(--blue)}
-.mast nav,.counter,.index,.intro p {font-family:"IBM Plex Mono",monospace}
+.mast nav,.counter,.index,.intro h1 {font-family:"IBM Plex Mono",monospace}
 .mast nav {font-size:14px}
 body:has(.intro) {
   --colors-background:#fff; --colors-foreground:#232426; --colors-subtle:#626469;
   --colors-border:#e4e4e4; --colors-accent:#efefef;
 }
-.intro {position:relative; display:flex; align-items:center; min-height:clamp(306px,24vw,420px); margin-bottom:12px}
-.intro > div {position:relative; z-index:1; color:#55585c}
-.intro h1 {color:#303236}
-.intro h1 {font-size:clamp(42px,4vw,68px); line-height:1.05; font-weight:550; letter-spacing:-.055em; margin:0 0 14px}
-.intro p {font-size:clamp(13px,1.06vw,18px); line-height:1.55; margin:0}
-.wave {position:absolute; width:100%; height:100%; inset:0; touch-action:pan-y}
+.intro {margin-bottom:clamp(24px,2.8vw,48px)}
+.intro h1 {max-width:46ch; margin:0; font-size:clamp(14px,1.06vw,18px); font-weight:400; line-height:1.55; letter-spacing:0; color:#494b50; text-wrap:balance}
+.wave {display:block; width:100%; height:clamp(260px,21vw,360px); touch-action:pan-y}
 .art img.bank-of-china {object-position:top}
 .gallery video {width:100%; display:block; aspect-ratio:1072/710; background:var(--colors-accent)}
 .gallery.documents {display:block; max-width:980px; margin:auto}
@@ -67,9 +64,7 @@ body:has(.intro) {
   .mast nav {gap:14px; font-size:12px}
   .brand {font-size:15px}
   .brand svg {width:23px}
-  .intro {display:block; min-height:0; padding:26px 0 0; margin:0}
-  .intro h1 {font-size:36px; margin-bottom:8px}
-  .wave {position:relative; display:block; height:clamp(208px,65vw,292px)}
+  .wave {height:clamp(208px,65vw,272px)}
   .toolbar h2 {font-size:20px}
   .toolbar {margin-bottom:6px}
   .tiles,.gallery {grid-template-columns:minmax(0,1fr); gap:30px}

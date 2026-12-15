@@ -12,11 +12,8 @@ export default function Home() {
   return (
     <div className="frame">
       <section className="intro">
-        <div>
-          <h1>Xu Ke</h1>
-          <p>Creative Director &amp; Digital Designer<br/>Based in Beijing, China</p>
-        </div>
         <PixelWave/>
+        <h1>I’m Xu Ke, a creative director and digital designer based in Beijing, China.</h1>
       </section>
       <Works projects={projects}/>
     </div>

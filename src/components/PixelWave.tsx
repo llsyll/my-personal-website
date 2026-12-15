@@ -48,7 +48,7 @@ export default function PixelWave() {
           const x = i - center;
           const seed = (i * 197 + j * 359 + i * j * 13) % 997;
           const u = i / cols;
-          const edge = fade * (width > 764 ? clamp((u - .35) * 7) * clamp((1-u)*10) : 1);
+          const edge = fade * clamp((1-u)*14);
           if (!edge) continue;
 
           // A diagonal ribbon passes through the letters and disperses their edges.
@@ -82,10 +82,11 @@ export default function PixelWave() {
       const scale = Math.min(devicePixelRatio, 2);
       canvas.width = width * scale;
       canvas.height = height * scale;
-      const step = Math.min(height / 34, width / 48);
+      const step = Math.min(height / 34, width / 43);
       cols = Math.round(width / step);
       rows = Math.round(height / step);
-      center = Math.round(cols * (width > 764 ? .68 : .5));
+      // Keep the wider line of the wordmark aligned with the introduction.
+      center = 20.5;
       mask = wordMask(cols, rows, center);
       ctx.setTransform(scale,0,0,scale,0,0);
       ctx.font = Math.round(step*1.21) + 'px "IBM Plex Mono",monospace';
