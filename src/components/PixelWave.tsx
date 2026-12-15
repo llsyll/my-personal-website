@@ -39,6 +39,7 @@ export default function PixelWave() {
     let frame = 0, last = 0, time = 0, visible = false;
     let pointerX = 0, pointerY = 0, power = 0, target = 0;
     let mouseX = 0, mouseY = 0, yaw = 0, pitch = 0;
+    let aimX = 0, aimY = 0;
     let rippleX = 0, rippleY = 0, rippleStart = -10;
 
     const draw = (now: number) => {
@@ -54,9 +55,6 @@ export default function PixelWave() {
       power = motion ? power + (target - power) * ease : 0;
       pointerX += (mouseX - pointerX) * ease;
       pointerY += (mouseY - pointerY) * ease;
-      // The first forty columns hold the wordmark. The remaining width bends the ribbon.
-      const aimX = Math.tanh((mouseX - center) / 21);
-      const aimY = mouseY / rows * 2 - 1;
       yaw = motion ? yaw + (target * aimX * .54 - yaw) * ease : 0;
       pitch = motion ? pitch + (target * aimY * .36 - pitch) * ease : 0;
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -180,8 +178,20 @@ export default function PixelWave() {
       refresh();
     });
     function move(e: PointerEvent) {
-      mouseX = e.offsetX / width * cols;
-      mouseY = e.offsetY / height * rows;
+      const mouse = e.pointerType === 'mouse';
+      if (!mouse && e.target !== canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      // Tilt across the full viewport. Keep the crest under the pointer on the
+      // canvas, then fold it back into view as the pointer travels past an edge.
+      const fold = (v: number) => v < 0 ? .5 * Math.tanh(-v)
+        : v > 1 ? 1 - .5 * Math.tanh(v - 1) : v;
+      mouseX = fold(x) * cols;
+      mouseY = fold(y) * rows;
+      aimX = mouse ? 2 * e.clientX / window.innerWidth - 1 : 2 * clamp(x) - 1;
+      aimY = mouse ? 2 * e.clientY / window.innerHeight - 1 : 2 * clamp(y) - 1;
       if (!target) {
         pointerX = mouseX;
         pointerY = mouseY;
@@ -195,22 +205,31 @@ export default function PixelWave() {
       rippleStart = time;
     }
     function leave() { target = 0; }
+    function releaseTouch(e: PointerEvent) {
+      if (e.pointerType !== 'mouse') leave();
+    }
     resize.observe(canvas);
     view.observe(canvas);
     document.fonts.ready.then(() => { if (canvas.isConnected) size(); });
-    canvas.addEventListener('pointermove', move);
+    window.addEventListener('pointermove', move, true);
     canvas.addEventListener('pointerdown', tap);
     canvas.addEventListener('pointercancel', leave);
-    canvas.addEventListener('pointerleave', leave);
+    canvas.addEventListener('pointerup', releaseTouch);
+    canvas.addEventListener('pointerleave', releaseTouch);
+    document.documentElement.addEventListener('pointerleave', leave);
+    window.addEventListener('blur', leave);
     document.addEventListener('visibilitychange', refresh);
     reduced.addEventListener('change', refresh);
     return () => {
       resize.disconnect();
       view.disconnect();
-      canvas.removeEventListener('pointermove', move);
+      window.removeEventListener('pointermove', move, true);
       canvas.removeEventListener('pointerdown', tap);
       canvas.removeEventListener('pointercancel', leave);
-      canvas.removeEventListener('pointerleave', leave);
+      canvas.removeEventListener('pointerup', releaseTouch);
+      canvas.removeEventListener('pointerleave', releaseTouch);
+      document.documentElement.removeEventListener('pointerleave', leave);
+      window.removeEventListener('blur', leave);
       document.removeEventListener('visibilitychange', refresh);
       reduced.removeEventListener('change', refresh);
       cancelAnimationFrame(frame);
