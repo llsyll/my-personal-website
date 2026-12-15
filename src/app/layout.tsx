@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Header from "@/components/Header";
+import HackerText from "@/components/HackerText";
 import "./globals.css";
+import "./studio.css";
 
 const sohne = localFont({
   src: [
@@ -20,8 +22,8 @@ const sohne = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "我的个人网站", // Temporary title
-  description: "Personal website, blog and portfolio",
+  title: "Xu Ke — Creative Director | Pixel Wave",
+  description: "Xu Ke, Beijing-based creative director and digital designer. Selected work in 3D, branding and interactive design.",
 };
 
 export default function RootLayout({
@@ -31,9 +33,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" className={sohne.variable} suppressHydrationWarning>
+      <head><style>{'@media screen { ::highlight(pending-text) { color: transparent } }'}</style></head>
       <body>
         <Header />
-        {children}
+        <main>{children}</main>
+        <footer className="frame site-footer">
+          <a href="mailto:llsyll@gmail.com">llsyll@gmail.com ↗</a>
+          <a href="https://www.behance.net/llsyll">Behance ↗</a>
+          <a href="#top">Back to top ↑</a>
+        </footer>
+        <HackerText />
       </body>
     </html>
   );

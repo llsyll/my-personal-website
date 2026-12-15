@@ -1,7 +1,8 @@
 ---
-title: ICBC - Opening School Season Marketing Poster
+title: "ICBC Back to School"
+order: 90
+description: "工商银行开学季营销海报。"
 date: 2024-02-02
-description: 工行开学季营销活动海报设计，针对学生群体的金融产品推广。
 coverImage: /images/b838c869155703.5b769679d1135.webp
 images:
   - /images/770d4869155703.5b76883b3aede.webp
@@ -25,7 +26,3 @@ images:
 1. **色彩选择**：明亮活泼的色彩搭配，体现青春活力
 2. **图形元素**：融入书本、校园建筑等元素，突出主题
 3. **字体设计**：清晰易读的字体，确保信息传达效果
-
-## 项目成果
-
-成功吸引了目标用户群体的关注，提升了产品的市场认知度。

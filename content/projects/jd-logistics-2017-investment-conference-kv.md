@@ -1,7 +1,8 @@
 ---
-title: JD Logistics 2017 Investment Conference KV
+title: "JD Logistics 2017"
+order: 100
+description: "京东物流招商大会主视觉。"
 date: 2024-02-02
-description: "JD Logistics 2017 Investment Conference KV design"
 coverImage: /images/a62c3293fbf0.jpg
 images:
   - /images/479eaf7c1b98.jpg

@@ -1,9 +1,8 @@
 ---
-title: JD home proposal project
+title: "JD Home"
+order: 40
+description: "京东家居「无表白，不恋爱」提案。从 MagicaVoxel 搭建家居场景，到 Photoshop 平面设计，再用 Flash 呈现场景动画。"
 date: 2024-02-02
-description: 京东家居提案设计。使用magicavoxel 建模渲染，ps完善平面设计，flash实现动画效果。 JD home proposal
-  project “No confession no love” Use magicavoxel to create home scenes, use ps
-  to complete the graphic design, use flash to complete the animation.
 coverImage: /images/c48c1a56f8d3.gif
 images:
   - /images/b1fa28374335.webp

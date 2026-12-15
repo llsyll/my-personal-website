@@ -1,7 +1,8 @@
 ---
 title: "个人知识库工具"
+order: 200
+description: "基于 Markdown 的个人知识管理系统，支持双向链接和 AI 辅助搜索。"
 date: "2024-01-15"
-description: "一个基于 Markdown 的现代化个人知识管理系统，支持双向链接和 AI 辅助搜索。"
 coverImage: "" # Placeholder, will show CSS pattern
 ---
 

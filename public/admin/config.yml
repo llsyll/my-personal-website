@@ -27,6 +27,7 @@ collections:
     create: true
     slug: "{{slug}}"
     fields:
+      - {label: "展示顺序（越小越靠前，留空排在现有作品之前）", name: "order", widget: "number", required: false, value_type: "int"}
       - {label: "项目名称", name: "title", widget: "string"}
       - {label: "描述", name: "description", widget: "text"}
       - {label: "链接", name: "link", widget: "string", required: false}

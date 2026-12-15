@@ -1,6 +1,7 @@
 ---
-title: NBA GAMES 2009 RECAP（BEIJING）
-description: NBA中国赛数据回顾（交互flash）
+title: "NBA China Games 2009"
+order: 50
+description: "为北京站年度回顾设计的互动数据展示。"
 coverImage: /images/c383b7671e66.gif
 images:
   - /images/f7fe07debed7.jpg
@@ -14,6 +15,7 @@ images:
   - /images/6183bcf6626d.jpg
   - /images/77ff58e09686.jpg
 ---
-NBA中国赛每年都要与赞助商开会，回顾展示NBA一年来的成果。以赢得更多的赞助机会。 传统的数据和报表比较枯燥，无聊， 客户想要改变，尝试新的展现形式。\
-\
-从贺卡找到灵感，制作一套跃然纸上的NBA场景。场景翻开，人物，场景出现。随着鼠标的移动产生假3D效果。将数据融入到场景具体物品中，点击打开。
+
+NBA 中国赛每年都要向赞助商回顾这一年的成果。怎样让一份数据报告也能让人想要探索？
+
+我从立体贺卡中得到灵感。翻开页面，球员和场景从纸面立起，画面随鼠标移动产生视差。数据藏在场景中的物件里，点击就能展开。

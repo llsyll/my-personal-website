@@ -1,7 +1,8 @@
 ---
-title: "Suning 418 Electrical Festival Marking Project"
+title: "Suning 418"
+order: 20
+description: "苏宁 418 电器节。以苏宁 App 为场景起点，将立体字与家电组合成活动主视觉。"
 date: "2024-02-02"
-description: "Suning 418 Electrical Festival Marking Project Use magicavoxel software to build a Text scene from Suning app. Surrounded by electrical products"
 coverImage: "/images/5b99b16e5528.jpg"
 images:
   - "/images/5b99b16e5528.jpg"

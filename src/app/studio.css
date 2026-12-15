@@ -1,0 +1,76 @@
+:root { --colors-subtle:#616161; --blue:#254eff; }
+@media(prefers-color-scheme:dark) {
+  :root { --colors-subtle:#b5b5b5; --blue:#809cff; }
+}
+
+.decoding {position:absolute; white-space:nowrap; overflow:hidden; pointer-events:none; z-index:4}
+.frame {width:91%; max-width:1680px; margin-inline:auto}
+.mast,.mast nav,.mast a,.toolbar,.views,.caption,.site-footer,.project-nav {display:flex; align-items:center}
+.mast,.project-nav {justify-content:space-between}
+.mast {height:84px; border-bottom:1px solid var(--colors-border)}
+.mast nav {gap:clamp(22px,3vw,58px); font-size:16px}
+.mast a {gap:4px; min-height:44px}
+.mast a:hover,.site-footer a:hover,.piece:hover,.project-nav a:hover {color:var(--blue)}
+.brand {font-size:19px; font-weight:500; letter-spacing:-.04em}
+.brand svg,.intro svg {color:var(--blue)}
+.intro {display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:end; padding:clamp(48px,5vw,96px) 0 clamp(58px,6vw,110px)}
+.intro h1 {font-size:clamp(86px,10.4vw,200px); line-height:.85; font-weight:500; letter-spacing:-.078em; margin:0 0 0 -.04em}
+.intro svg {width:.37em; vertical-align:top; margin:.035em 0 0 .13em}
+.intro p {font-size:clamp(20px,2.15vw,42px); letter-spacing:-.04em; line-height:1.16; margin:0}
+.toolbar {margin-bottom:14px; gap:10px}
+.toolbar h2 {font-size:23px; font-weight:400; margin:0}
+.counter,.index {font:13px ui-monospace,Menlo,monospace; color:var(--colors-subtle)}
+.views {margin-left:auto; margin-right:-10px}
+.views button {display:grid; place-items:center; width:44px; height:44px; cursor:pointer; border:0; padding:0; background:none; color:var(--colors-subtle)}
+.views button[aria-pressed=true],.views button:hover {color:var(--blue)}
+.tiles {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:48px 24px}
+.art {aspect-ratio:1.55; overflow:hidden; background:var(--colors-accent); display:grid; place-items:center}
+.art img {width:100%; height:100%; min-height:0; object-fit:cover; transition:transform .5s ease}
+.piece:hover img {transform:scale(1.035)}
+.wordmark {font:500 clamp(14px,3vw,56px) var(--font-sans); color:white; background:#2348eb; width:100%; height:100%; display:grid; place-items:center}
+.caption {gap:16px; padding:16px 0 0}
+.caption h3 {margin:0; font-size:clamp(19px,1.55vw,30px); font-weight:400; color:inherit; overflow-wrap:anywhere}
+.caption svg {margin-left:auto; flex-shrink:0}
+.rows .piece {display:flex; align-items:center; gap:24px; border-top:1px solid var(--colors-border); padding:14px 0}
+.rows .caption {flex:1; padding:0}
+.rows .art {width:110px}
+.rows .wordmark {font-size:12px}
+.site-footer {gap:36px; margin-top:100px; border-top:1px solid var(--colors-border); padding:36px 0 60px; font-size:16px}
+.site-footer a:first-child {margin-right:auto; font-size:clamp(26px,3.5vw,64px); letter-spacing:-.04em}
+.bio .page-title,.case h1 {font-size:clamp(40px,5vw,92px); letter-spacing:-.055em; font-weight:400; margin:0}
+.bio .page-header-container,.case header {padding:5vw 0; margin:0}
+.bio .text-body-lg,.bio .text-body-md,.case header p {color:var(--colors-subtle)}
+.bio .exp-role {font-size:20px}
+.bio .exp-meta {margin:6px 0}
+.case {max-width:1250px}
+.case header p {font-size:18px; max-width:680px; margin:20px 0 0; line-height:1.7}
+.case .markdown-body {max-width:720px; margin:40px auto 64px; line-height:1.8}
+.gallery {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:start}
+.gallery img {width:100%; height:auto}
+.gallery .wide {grid-column:1/-1}
+.project-nav {margin-top:50px; gap:24px; font-size:18px}
+.project-nav a:last-child {text-align:right}
+@media(max-width:740px){
+  .mast {height:68px}
+  .mast nav {gap:16px; font-size:14px}
+  .brand {font-size:15px}
+  .brand svg {width:23px}
+  .intro {grid-template-columns:1fr; gap:23px; padding:42px 0}
+  .intro h1 {font-size:22vw}
+  .intro p {font-size:5vw}
+  .toolbar h2 {font-size:20px}
+  .toolbar {margin-bottom:6px}
+  .tiles,.gallery {grid-template-columns:minmax(0,1fr); gap:30px}
+  .caption {gap:10px; padding-top:12px}
+  .rows .piece {gap:12px}
+  .rows .art {width:74px}
+  .rows .index {display:none}
+  .rows h3 {font-size:17px}
+  .site-footer {flex-wrap:wrap; margin-top:60px; padding:24px 0 40px; gap:20px; justify-content:space-between}
+  .site-footer a:first-child {width:100%}
+  .case header,.bio .page-header-container {padding:40px 0}
+  .project-nav {font-size:15px}
+}
+@media(max-width:360px){.mast nav{gap:10px}.mast nav svg{display:none}}
+@media(prefers-reduced-motion:reduce){.piece:hover img {transform:none}}
+@media print {.mast,.site-footer,.decoding {display:none}}

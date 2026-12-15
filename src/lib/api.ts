@@ -3,7 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import { remark } from 'remark';
 import html from 'remark-html';
-import { BASE_PATH } from './constants';
+
 
 const postsDirectory = path.join(process.cwd(), 'content/posts');
 const projectsDirectory = path.join(process.cwd(), 'content/projects');
@@ -38,10 +38,16 @@ function getItemBySlug(slug: string, directory: string, fields: string[] = []) {
     const { data, content } = matter(fileContents);
 
     type Items = {
-        [key: string]: string | string[] | undefined;
+        [key: string]: string | string[] | number | undefined;
+        slug: string; title: string; date: string; description: string;
+        content?: string; tags?: string[]; images?: string[]; link?: string;
+        coverImage?: string; order?: number;
     };
 
-    const items: Items = {};
+    const items: Items = {
+        slug: realSlug, title: data.title || realSlug, description: data.description || '',
+        date: data.date instanceof Date ? data.date.toISOString() : data.date || '',
+    };
 
     fields.forEach((field) => {
         if (field === 'slug') {
@@ -62,7 +68,7 @@ function getItemBySlug(slug: string, directory: string, fields: string[] = []) {
         }
     });
 
-    return items as any;
+    return items;
 }
 
 export function getAllPosts(fields: string[] = []) {
@@ -75,14 +81,10 @@ export function getAllPosts(fields: string[] = []) {
 }
 
 export function getAllProjects(fields: string[] = []) {
-    const slugs = getProjectSlugs();
-    const projects = slugs
-        .filter((slug) => slug.endsWith('.md'))
-        .map((slug) => getProjectBySlug(slug, fields))
-        // Projects might not have date, sort by order or title? Let's sort by title needed.
-        // Or just return as is.
-        .sort((p1, p2) => (p1.title > p2.title ? 1 : -1));
-    return projects;
+    return getProjectSlugs()
+        .filter(slug => slug.endsWith('.md'))
+        .map(slug => getProjectBySlug(slug, [...fields, 'order', 'title']))
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.title.localeCompare(b.title, 'zh'));
 }
 
 export async function markdownToHtml(markdown: string) {

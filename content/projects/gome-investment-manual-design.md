@@ -1,7 +1,8 @@
 ---
-title: GOME Investment Manual design
+title: "GOME"
+order: 120
+description: "国美招商手册设计。"
 date: 2024-02-02
-description: "gome Investment Manual design"
 coverImage: /images/26e4f1122fcc.jpg
 images:
   - /images/abd817413ebb.jpg

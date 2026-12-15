@@ -5,14 +5,14 @@ const SECTION_SPACING = '0rem';
 
 export default function About() {
     return (
-        <div className="container" style={{ maxWidth: '1200px', paddingTop: '4rem', paddingBottom: '6rem' }}>
+        <div className="frame bio" >
             <header className="page-header-container">
                 <h1 className="page-title">
-                    I'm Xu Ke,<br />
+                    I’m Xu Ke,<br />
                     Creative Director based in Beijing.
                 </h1>
                 <p className="text-body-lg" style={{ marginTop: '2rem', fontStyle: 'italic', opacity: 0.8 }}>
-                    "Do have faith in what you're doing."
+                    “Do have faith in what you’re doing.”
                 </p>
             </header>
 

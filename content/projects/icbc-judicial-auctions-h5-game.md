@@ -1,7 +1,8 @@
 ---
-title: 工行司法拍卖 h5游戏 素材设计 ICBC Judicial Auctions h5 Game
+title: "ICBC Judicial Auctions"
+order: 60
+description: "工商银行司法拍卖 H5 游戏。用体素模型表现不同类别的拍卖品。"
 date: 2024-02-02
-description: "工行司法拍卖 h5游戏 素材设计 使用体素搭建模型，将拍卖品类实体化 ICBC Judicial Auctions h5 Game Material Design Create models using voxels to materialize auction items"
 coverImage: /images/1b9a2bd3b1f6.png
 images:
   - /images/115fdc4ed2bf.webp

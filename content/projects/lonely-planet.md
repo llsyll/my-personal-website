@@ -1,7 +1,8 @@
 ---
-title: Lonely Planet
+title: "Lonely Planet"
+order: 110
+description: "MagicaVoxel 个人练习。"
 date: 2024-02-02
-description: "MagicaVoxel 练习作品"
 coverImage: /images/5ce47b175365.webp
 images:
   - /images/be7418e4a5c4.png
