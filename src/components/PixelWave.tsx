@@ -29,44 +29,83 @@ export default function PixelWave() {
     let mask: Uint8ClampedArray = new Uint8ClampedArray();
     let frame = 0, last = 0, time = 0, visible = false;
     let pointerX = 0, pointerY = 0, power = 0, target = 0;
+    let mouseX = 0, mouseY = 0, yaw = 0, pitch = 0;
+    let rippleX = 0, rippleY = 0, rippleStart = -10;
 
     const draw = (now: number) => {
       frame = 0;
       if (!visible || document.hidden || !cols) return;
       if (!reduced.matches) frame = requestAnimationFrame(draw);
-      if (last && now - last < 41 && !reduced.matches) return;
-      if (!reduced.matches) time += Math.min(80, now - last) / 1000;
+      if (last && now - last < (target || power > .02 ? 16 : 32) && !reduced.matches) return;
+      const dt = Math.min(60, now - last) / 1000;
       last = now;
-      power += (target - power) * .18;
-      ctx.clearRect(0, 0, width, height);
+      const motion = !reduced.matches;
+      if (motion) time += dt;
+      const ease = 1 - Math.exp(-dt * 9);
+      power = motion ? power + (target - power) * ease : 0;
+      pointerX += (mouseX - pointerX) * ease;
+      pointerY += (mouseY - pointerY) * ease;
+      // The first forty columns hold the wordmark. The remaining width bends the ribbon.
+      const aimX = Math.tanh((mouseX - center) / 21);
+      const aimY = mouseY / rows * 2 - 1;
+      yaw = motion ? yaw + (target * aimX * .54 - yaw) * ease : 0;
+      pitch = motion ? pitch + (target * aimY * .36 - pitch) * ease : 0;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cx = Math.cos(pitch), sx = Math.sin(pitch);
+      const age = time - rippleStart;
+      const ring = motion ? clamp(1 - age / 1.65) : 0;
       const dx = width / cols, dy = height / rows;
-      const phase = time * 1.24;
-      for (let j = 0; j < rows; j++) {
-        const y = j - rows / 2;
-        const fade = clamp((rows / 2 - Math.abs(y)) / 5);
-        for (let i = 0; i < cols; i++) {
-          const x = i - center;
-          const seed = (i * 197 + j * 359 + i * j * 13) % 997;
-          const u = i / cols;
-          const edge = fade * clamp((1-u)*14);
-          if (!edge) continue;
+      const phase = time * 1.18;
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < cols; i++) {
+        const x = i + .5 - center;
+        const seedX = i * 197;
+        // Fade perspective beyond the wordmark so the distant crest stays under the cursor.
+        const perspective = clamp((48 - x) / 26);
+        const cursor = power * Math.exp(-(((i - pointerX) / 16) ** 2));
+        const crest = 7.5 * Math.sin(phase + x * .073) + 2.3 * Math.cos(.18*x - phase)
+          + 3 * Math.sin(x*.034 - phase*.63);
+        const waveY = crest + (pointerY - rows/2 - crest) * cursor;
+        const envelope = clamp((cols-i)/12) * (.23 + .77 * Math.exp(-x*x/2900));
+        for (let j = 0; j < rows; j++) {
+          const y = j + .5 - rows / 2;
+          const seed = (seedX + j * (359 + i * 13)) % 997;
+          const dist = Math.hypot(i - pointerX, j - pointerY);
+          const lift = power * Math.exp(-dist*dist / 54);
+          const radius = ring ? Math.hypot(i-rippleX, j-rippleY) - age * 32 : 0;
+          const ripple = ring * Math.cos(radius*.57) * Math.exp(-radius*radius/30);
+          const drift = y - waveY + ripple * 3;
+          const band = Math.exp(-drift*drift / 16);
+          const echo = Math.exp(-((drift - 5) ** 2) / 4);
+          const ink = mask[(j*cols + i)*4 + 3] / 255;
+          const trail = envelope * (band*(.17 + .18*cursor) + echo*.11);
+          const fade = clamp((rows/2 - Math.abs(y))/5);
+          const opacity = ink*1.24 + fade*(trail + lift*.18 + Math.abs(ripple)*.32 + (seed < 19 ? .085 : 0));
+          if (opacity < .028) continue;
 
-          // A diagonal ribbon passes through the letters and disperses their edges.
-          const drift = x * .48 + y + 8 * Math.sin(phase + x * .056) + 2 * Math.cos(.18*x - phase);
-          const band = Math.exp(-drift * drift / 18);
-          const echo = Math.exp(-((drift - 6) ** 2) / 3);
-          const dist = power ? Math.hypot(i - pointerX, j - pointerY) : 100;
-          const pulse = power * Math.exp(-dist * dist / 62);
-          const shift = Math.round((band * .82 + pulse * 2.4) * Math.sin(.22*x + phase*2));
-          const ink = (mask[((j + shift)*cols + i)*4 + 3] || 0) / 255;
-          const trail = band * (.13 + .17 * Math.sin(x*.11 + phase)**2) + echo * .10;
-          const weight = ink * (1.3 - band*.25 - pulse*.44) + trail + pulse*.23;
-          const opacity = edge * (weight > .045 ? weight : seed < 19 ? .11 : 0);
-          if (opacity < .025) continue;
-          ctx.globalAlpha = clamp(opacity);
-          const tick = Math.floor(time * (weight > .65 ? 2 : 7) + seed*.1);
-          const char = ink > .55 ? "NMNXW"[Math.floor(seed + time*.6) % 5] : letters[(seed + tick + Math.floor(drift + 1000)) % letters.length];
-          ctx.fillText(char, (i+.5)*dx, (j+.5)*dy);
+          // Rotate the glyphs as a shallow relief, then project each point onto the canvas.
+          const z = 2*band + 4.4*lift + 3.5*ripple + .9*Math.sin(x*.23 + phase);
+          const rise = y + .58*band*Math.sin(phase+x*.32) + ripple*1.15;
+          const tiltedY = rise*cx + z*sx;
+          const tiltedZ = z*cx - rise*sx;
+          const depth = (tiltedZ*cy - x*sy) * perspective;
+          const zoom = 76 / (76-depth);
+          const scale = zoom * (1 - .105*power*perspective);
+          const projectedX = x*cy + tiltedZ*sy + 1.3*power;
+          const px = (center + (x + (projectedX-x)*perspective)*scale) * dx;
+          const py = (rows/2 + (y + (tiltedY-y)*perspective)*scale) * dy;
+          const tick = Math.floor(time * 6 + seed*.1);
+          const char = ink > .55 ? 'NMNXW'[Math.floor(seed + time*.6) % 5] : letters[(seed+tick) % letters.length];
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.scale(scale, scale);
+          if (ink > .45 && power > .04) {
+            ctx.globalAlpha = .22 * power * ink;
+            ctx.fillText(char, -sy*dx*2.6, -sx*dy*2.6);
+          }
+          ctx.globalAlpha = clamp(opacity * (1 + depth*.018));
+          ctx.fillText(char, 0, 0);
+          ctx.restore();
         }
       }
     };
@@ -86,7 +125,7 @@ export default function PixelWave() {
       cols = Math.round(width / step);
       rows = Math.round(height / step);
       // Keep the wider line of the wordmark aligned with the introduction.
-      center = 20.5;
+      center = 21.5;
       mask = wordMask(cols, rows, center);
       ctx.setTransform(scale,0,0,scale,0,0);
       ctx.font = Math.round(step*1.21) + 'px "IBM Plex Mono",monospace';
@@ -101,15 +140,27 @@ export default function PixelWave() {
       refresh();
     });
     function move(e: PointerEvent) {
-      pointerX = e.offsetX / width * cols;
-      pointerY = e.offsetY / height * rows;
+      mouseX = e.offsetX / width * cols;
+      mouseY = e.offsetY / height * rows;
+      if (!target) {
+        pointerX = mouseX;
+        pointerY = mouseY;
+      }
       target = 1;
+    }
+    function tap(e: PointerEvent) {
+      move(e);
+      rippleX = mouseX;
+      rippleY = mouseY;
+      rippleStart = time;
     }
     function leave() { target = 0; }
     resize.observe(canvas);
     view.observe(canvas);
     document.fonts.ready.then(() => { if (canvas.isConnected) size(); });
     canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerdown', tap);
+    canvas.addEventListener('pointercancel', leave);
     canvas.addEventListener('pointerleave', leave);
     document.addEventListener('visibilitychange', refresh);
     reduced.addEventListener('change', refresh);
@@ -117,6 +168,8 @@ export default function PixelWave() {
       resize.disconnect();
       view.disconnect();
       canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerdown', tap);
+      canvas.removeEventListener('pointercancel', leave);
       canvas.removeEventListener('pointerleave', leave);
       document.removeEventListener('visibilitychange', refresh);
       reduced.removeEventListener('change', refresh);
