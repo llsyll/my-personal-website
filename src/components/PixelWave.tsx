@@ -5,6 +5,13 @@ import { useEffect, useRef } from 'react';
 const letters = 'PIXELWAVENOURC10';
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
+// Stable per-cell variation keeps the broken edges moving without frame-to-frame noise.
+const grains = Array.from({ length: 997 }, (_, n) => ({
+  threshold: ((n * n * 37 + 17*n) % 997) / 997,
+  reach: ((n * 419) % 997) / 997,
+  angle: n * 2.39996,
+}));
+
 // Sample the lettering at one pixel per glyph, once per resize.
 function wordMask(cols: number, rows: number, center: number) {
   const mask = document.createElement('canvas');
@@ -66,6 +73,8 @@ export default function PixelWave() {
         const crest = 7.5 * Math.sin(phase + x * .073) + 2.3 * Math.cos(.18*x - phase)
           + 3 * Math.sin(x*.034 - phase*.63);
         const waveY = crest + (pointerY - rows/2 - crest) * cursor;
+        // Modulate the break across the word so some strokes can regroup between crests.
+        const strength = .74 + .26 * Math.sin(phase * 1.35 + x * .095 - 1.6);
         const envelope = clamp((cols-i)/12) * (.23 + .77 * Math.exp(-x*x/2900));
         for (let j = 0; j < rows; j++) {
           const y = j + .5 - rows / 2;
@@ -78,29 +87,43 @@ export default function PixelWave() {
           const band = Math.exp(-drift*drift / 16);
           const echo = Math.exp(-((drift - 5) ** 2) / 4);
           const ink = mask[(j*cols + i)*4 + 3] / 255;
-          const trail = envelope * (band*(.17 + .18*cursor) + echo*.11);
+          const grain = grains[seed];
           const fade = clamp((rows/2 - Math.abs(y))/5);
-          const opacity = ink*1.24 + fade*(trail + lift*.18 + Math.abs(ripple)*.32 + (seed < 19 ? .085 : 0));
+          const wake = Math.exp(-drift*drift / 35);
+          const force = motion ? clamp(wake * strength + .65*lift + .85*Math.abs(ripple)) : 0;
+          // The wave breaks each stroke in two ways: gaps in the face and loose
+          // characters drawn out along the crest. The original mask stays intact.
+          const release = ink && motion ? clamp((force - grain.threshold + .18) * 2.6) : 0;
+          const density = motion ? clamp((grain.threshold + .08*Math.sin(phase + grain.angle) - .09)*10) : 1;
+          const solid = ink * density * (1.15 - .72*force) * (1 - release);
+          const loose = ink * release * (.12 + .68*grain.reach*grain.reach);
+          const trail = envelope * (band*(.22 + .2*cursor) + echo*.13);
+          const dust = grain.reach > .62 ? trail + lift*.22 + Math.abs(ripple)*.42 : 0;
+          const opacity = solid + loose + fade*(dust + (seed < 19 ? .085 : 0));
           if (opacity < .028) continue;
 
+          const angle = grain.angle + phase*.57;
+          const scatter = release * (1.2 + 5.8*(1-grain.reach));
+          const offsetX = scatter * (.68 + Math.cos(angle));
+          const offsetY = scatter * Math.sin(angle);
           // Rotate the glyphs as a shallow relief, then project each point onto the canvas.
-          const z = 2*band + 4.4*lift + 3.5*ripple + .9*Math.sin(x*.23 + phase);
-          const rise = y + .58*band*Math.sin(phase+x*.32) + ripple*1.15;
+          const z = 2*band + 4.4*lift + 3.5*ripple + .9*Math.sin(x*.23 + phase) + scatter*.7;
+          const rise = y + .9*band*Math.sin(phase+x*.32) + ripple*1.15 + offsetY;
           const tiltedY = rise*cx + z*sx;
           const tiltedZ = z*cx - rise*sx;
           const depth = (tiltedZ*cy - x*sy) * perspective;
           const zoom = 76 / (76-depth);
           const scale = zoom * (1 - .105*power*perspective);
           const projectedX = x*cy + tiltedZ*sy + 1.3*power;
-          const px = (center + (x + (projectedX-x)*perspective)*scale) * dx;
+          const px = (center + (x + offsetX + (projectedX-x)*perspective)*scale) * dx;
           const py = (rows/2 + (y + (tiltedY-y)*perspective)*scale) * dy;
           const tick = Math.floor(time * 6 + seed*.1);
-          const char = ink > .55 ? 'NMNXW'[Math.floor(seed + time*.6) % 5] : letters[(seed+tick) % letters.length];
+          const char = ink > .55 && release < .4 ? 'NMNXW'[Math.floor(seed + time*.6) % 5] : letters[(seed+tick) % letters.length];
           ctx.save();
           ctx.translate(px, py);
           ctx.scale(scale, scale);
           if (ink > .45 && power > .04) {
-            ctx.globalAlpha = .22 * power * ink;
+            ctx.globalAlpha = .22 * power * clamp(solid);
             ctx.fillText(char, -sy*dx*2.6, -sx*dy*2.6);
           }
           ctx.globalAlpha = clamp(opacity * (1 + depth*.018));
