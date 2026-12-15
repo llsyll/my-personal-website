@@ -12,14 +12,20 @@
 .mast a {gap:4px; min-height:44px}
 .mast a:hover,.site-footer a:hover,.piece:hover,.project-nav a:hover {color:var(--blue)}
 .brand {font-size:19px; font-weight:500; letter-spacing:-.04em}
-.brand svg,.intro svg {color:var(--blue)}
-.intro {display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:end; padding:clamp(48px,5vw,96px) 0 clamp(58px,6vw,110px)}
-.intro h1 {font-size:clamp(86px,10.4vw,200px); line-height:.85; font-weight:500; letter-spacing:-.078em; margin:0 0 0 -.04em}
-.intro svg {width:.37em; vertical-align:top; margin:.035em 0 0 .13em}
-.intro p {font-size:clamp(20px,2.15vw,42px); letter-spacing:-.04em; line-height:1.16; margin:0}
+.brand svg,.wave {color:var(--blue)}
+.mast nav,.counter,.index,.intro p {font-family:"IBM Plex Mono",monospace}
+.mast nav {font-size:14px}
+.intro {display:grid; grid-template-columns: 36% 1fr; gap:20px; align-items:center; padding:24px 0}
+.intro h1 {font-size:clamp(42px,4vw,68px); line-height:1.05; font-weight:550; letter-spacing:-.055em; margin:0 0 14px}
+.intro p {font-size:clamp(13px,1.06vw,18px); line-height:1.55; margin:0}
+.wave {display:block; width:100%; height:clamp(190px,16vw,290px); touch-action:pan-y}
+.art img.bank-of-china {object-position:top}
+.gallery video {width:100%; display:block; aspect-ratio:1072/710; background:var(--colors-accent)}
+.gallery.documents {display:block; max-width:980px; margin:auto}
+.gallery.documents img {margin:0 auto 42px; box-shadow:0 0 0 1px var(--colors-border)}
 .toolbar {margin-bottom:14px; gap:10px}
 .toolbar h2 {font-size:23px; font-weight:400; margin:0}
-.counter,.index {font:13px ui-monospace,Menlo,monospace; color:var(--colors-subtle)}
+.counter,.index {font-size:13px; color:var(--colors-subtle)}
 .views {margin-left:auto; margin-right:-10px}
 .views button {display:grid; place-items:center; width:44px; height:44px; cursor:pointer; border:0; padding:0; background:none; color:var(--colors-subtle)}
 .views button[aria-pressed=true],.views button:hover {color:var(--blue)}
@@ -52,12 +58,12 @@
 .project-nav a:last-child {text-align:right}
 @media(max-width:740px){
   .mast {height:68px}
-  .mast nav {gap:16px; font-size:14px}
+  .mast nav {gap:14px; font-size:12px}
   .brand {font-size:15px}
   .brand svg {width:23px}
-  .intro {grid-template-columns:1fr; gap:23px; padding:42px 0}
-  .intro h1 {font-size:22vw}
-  .intro p {font-size:5vw}
+  .intro {grid-template-columns:1fr; gap:4px; padding:28px 0 4px}
+  .intro h1 {font-size:36px; margin-bottom:8px}
+  .wave {height:110px}
   .toolbar h2 {font-size:20px}
   .toolbar {margin-bottom:6px}
   .tiles,.gallery {grid-template-columns:minmax(0,1fr); gap:30px}

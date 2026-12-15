@@ -40,7 +40,7 @@ function getItemBySlug(slug: string, directory: string, fields: string[] = []) {
     type Items = {
         [key: string]: string | string[] | number | undefined;
         slug: string; title: string; date: string; description: string;
-        content?: string; tags?: string[]; images?: string[]; link?: string;
+        content?: string; tags?: string[]; images?: string[]; videos?: string[]; link?: string;
         coverImage?: string; order?: number;
     };
 

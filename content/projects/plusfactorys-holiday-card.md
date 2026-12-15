@@ -2,7 +2,7 @@
 title: "Plusfactory Holiday Card"
 order: 130
 description: "一张可以亲手折好、投递给朋友的互动贺卡。"
-coverImage: "/images/778046e9f905.jpg"
+coverImage: "/images/9eea2451838c.webp"
 images:
   - "/images/778046e9f905.jpg"
   - "/images/e365593b5b49.webp"

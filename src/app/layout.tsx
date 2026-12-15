@@ -1,25 +1,10 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import '@fontsource-variable/space-grotesk';
+import '@fontsource/ibm-plex-mono/latin-400.css';
 import Header from "@/components/Header";
 import HackerText from "@/components/HackerText";
 import "./globals.css";
 import "./studio.css";
-
-const sohne = localFont({
-  src: [
-    {
-      path: '../fonts/Sohne-Buch.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../fonts/Sohne-Kraftig.woff2',
-      weight: '500',
-      style: 'normal',
-    },
-  ],
-  variable: '--font-sohne',
-});
 
 export const metadata: Metadata = {
   title: "Xu Ke — Creative Director | Pixel Wave",
@@ -32,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN" className={sohne.variable} suppressHydrationWarning>
+    <html lang="zh-CN" suppressHydrationWarning>
       <head><style>{'@media screen { ::highlight(pending-text) { color: transparent } }'}</style></head>
       <body>
         <Header />

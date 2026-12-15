@@ -24,7 +24,7 @@ export default function Works({ projects }: { projects: Project[] }) {
             <div className="art">
               {coverImage ?
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={coverImage} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"/> :
+                <img className={slug} src={coverImage} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async"/> :
                 <span className="wordmark">{title}</span>}
             </div>
             <div className="caption">

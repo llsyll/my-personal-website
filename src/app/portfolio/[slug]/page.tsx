@@ -26,13 +26,13 @@ export async function generateStaticParams() {
 
 export default async function Project({ params }: Params) {
     const { slug } = await params;
-    const project = getProjectBySlug(slug, ['title', 'description', 'content', 'link', 'coverImage', 'images']);
+    const project = getProjectBySlug(slug, ['title', 'description', 'content', 'link', 'coverImage', 'images', 'videos']);
     const content = await markdownToHtml(project.content || '');
 
     const projects = getAllProjects(['slug']);
     const current = projects.findIndex(item => item.slug === decodeURIComponent(slug));
     const next = projects[(current + 1) % projects.length];
-    const images = [...new Set([project.coverImage, ...(project.images || [])])]
+    const images = [...new Set([project.videos?.length ? undefined : project.coverImage, ...(project.images || [])])]
         .filter((url): url is string => Boolean(url));
 
     return (
@@ -43,7 +43,12 @@ export default async function Project({ params }: Params) {
                 {project.link && <a href={project.link}>访问项目 ↗</a>}
             </header>
             {content && <div className="markdown-body" dangerouslySetInnerHTML={{ __html: content }}/>}
-            <div className="gallery">
+            <div className={decodeURIComponent(slug) === 'bank-of-china' ? 'gallery documents' : 'gallery'}>
+                {project.videos?.map((src, i) => (
+                    <video key={src} className="wide" controls muted playsInline preload="none"
+                        aria-label={project.title + ' / ' + (i+1)}
+                        poster={src.replace(/\.mp4$/, '.webp')} src={src}/>
+                ))}
                 {images.map((src, i) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={src} src={src} alt={project.title + ' / ' + (i+1)}

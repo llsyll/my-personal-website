@@ -12,6 +12,8 @@
     "cms": "concurrently \"npm run dev\" \"npx decap-server\""
   },
   "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@giscus/react": "^3.1.0",
     "date-fns": "^4.1.0",
     "gray-matter": "^4.0.3",
