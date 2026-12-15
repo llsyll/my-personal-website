@@ -12,7 +12,6 @@
 .mast a {gap:4px; min-height:44px}
 .mast a:hover,.site-footer a:hover,.piece:hover,.project-nav a:hover {color:var(--blue)}
 .brand {font-size:19px; font-weight:500; letter-spacing:-.04em}
-.brand svg {color:var(--blue)}
 .mast nav,.counter,.index,.intro h1 {font-family:"IBM Plex Mono",monospace}
 .mast nav {font-size:14px}
 body:has(.intro) {
@@ -63,7 +62,6 @@ body:has(.intro) {
   .mast {height:68px}
   .mast nav {gap:14px; font-size:12px}
   .brand {font-size:15px}
-  .brand svg {width:23px}
   .wave {height:clamp(208px,65vw,272px)}
   .toolbar h2 {font-size:20px}
   .toolbar {margin-bottom:6px}
