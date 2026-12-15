@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-const letters = 'PIXELWAVENOURC10';
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 // Stable per-cell variation keeps the broken edges moving without frame-to-frame noise.
@@ -34,6 +34,8 @@ export default function PixelWave() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0, height = 0, cols = 0, rows = 0, center = 0;
     let mask: Uint8ClampedArray = new Uint8ClampedArray();
+    // Each cell keeps its own letter and countdown, independent of the wave phase.
+    let glyphs: { index: number; remaining: number }[] = [];
     let frame = 0, last = 0, time = 0, visible = false;
     let pointerX = 0, pointerY = 0, power = 0, target = 0;
     let mouseX = 0, mouseY = 0, yaw = 0, pitch = 0;
@@ -117,8 +119,17 @@ export default function PixelWave() {
           const projectedX = x*cy + tiltedZ*sy + 1.3*power;
           const px = (center + (x + offsetX + (projectedX-x)*perspective)*scale) * dx;
           const py = (rows/2 + (y + (tiltedY-y)*perspective)*scale) * dy;
-          const tick = Math.floor(time * 6 + seed*.1);
-          const char = ink > .55 && release < .4 ? 'NMNXW'[Math.floor(seed + time*.6) % 5] : letters[(seed+tick) % letters.length];
+          const glyph = glyphs[j*cols + i];
+          if (motion) {
+            glyph.remaining -= dt * (ink > .55 ? 1 + 4*release : 6);
+            if (glyph.remaining <= 0) {
+              // Pick any other letter, so a change never repeats the previous glyph.
+              const jump = 1 + Math.floor(Math.random() * (letters.length - 1));
+              glyph.index = (glyph.index + jump) % letters.length;
+              glyph.remaining = .65 + Math.random() * 2.35;
+            }
+          }
+          const char = letters[glyph.index];
           ctx.save();
           ctx.translate(px, py);
           ctx.scale(scale, scale);
@@ -150,6 +161,12 @@ export default function PixelWave() {
       // Keep the wider line of the wordmark aligned with the introduction.
       center = 21.5;
       mask = wordMask(cols, rows, center);
+      if (glyphs.length !== cols * rows) {
+        glyphs = Array.from({ length: cols * rows }, () => ({
+          index: Math.floor(Math.random() * letters.length),
+          remaining: Math.random() * 2.7,
+        }));
+      }
       ctx.setTransform(scale,0,0,scale,0,0);
       ctx.font = Math.round(step*1.21) + 'px "IBM Plex Mono",monospace';
       ctx.textBaseline = 'middle';
