@@ -12,13 +12,19 @@
 .mast a {gap:4px; min-height:44px}
 .mast a:hover,.site-footer a:hover,.piece:hover,.project-nav a:hover {color:var(--blue)}
 .brand {font-size:19px; font-weight:500; letter-spacing:-.04em}
-.brand svg,.wave {color:var(--blue)}
+.brand svg {color:var(--blue)}
 .mast nav,.counter,.index,.intro p {font-family:"IBM Plex Mono",monospace}
 .mast nav {font-size:14px}
-.intro {display:grid; grid-template-columns: 36% 1fr; gap:20px; align-items:center; padding:24px 0}
+body:has(.intro) {
+  --colors-background:#fff; --colors-foreground:#232426; --colors-subtle:#626469;
+  --colors-border:#e4e4e4; --colors-accent:#efefef;
+}
+.intro {position:relative; display:flex; align-items:center; min-height:clamp(306px,24vw,420px); margin-bottom:12px}
+.intro > div {position:relative; z-index:1; color:#55585c}
+.intro h1 {color:#303236}
 .intro h1 {font-size:clamp(42px,4vw,68px); line-height:1.05; font-weight:550; letter-spacing:-.055em; margin:0 0 14px}
 .intro p {font-size:clamp(13px,1.06vw,18px); line-height:1.55; margin:0}
-.wave {display:block; width:100%; height:clamp(190px,16vw,290px); touch-action:pan-y}
+.wave {position:absolute; width:100%; height:100%; inset:0; touch-action:pan-y}
 .art img.bank-of-china {object-position:top}
 .gallery video {width:100%; display:block; aspect-ratio:1072/710; background:var(--colors-accent)}
 .gallery.documents {display:block; max-width:980px; margin:auto}
@@ -56,14 +62,14 @@
 .gallery .wide {grid-column:1/-1}
 .project-nav {margin-top:50px; gap:24px; font-size:18px}
 .project-nav a:last-child {text-align:right}
-@media(max-width:740px){
+@media(max-width:840px){
   .mast {height:68px}
   .mast nav {gap:14px; font-size:12px}
   .brand {font-size:15px}
   .brand svg {width:23px}
-  .intro {grid-template-columns:1fr; gap:4px; padding:28px 0 4px}
+  .intro {display:block; min-height:0; padding:26px 0 0; margin:0}
   .intro h1 {font-size:36px; margin-bottom:8px}
-  .wave {height:110px}
+  .wave {position:relative; display:block; height:clamp(208px,65vw,292px)}
   .toolbar h2 {font-size:20px}
   .toolbar {margin-bottom:6px}
   .tiles,.gallery {grid-template-columns:minmax(0,1fr); gap:30px}
